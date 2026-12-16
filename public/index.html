@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>COD Overlay</title>
+
+<style>
+@font-face {
+  font-family: 'White Rabbit';
+  src: url('fonts/whitrabt.ttf') format('truetype');
+  font-display: swap;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#heavyOverlay {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 64px;
+  height: auto;
+  transform: translateZ(0);
+  background: rgba(255,0,0,0.01);
+  will-change: transform;
+  backface-visibility: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+#heavyOverlay img {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+#crosshair {
+  position: absolute;
+  top: 52.35%;
+  left: 51.28%;
+  width: 100px;
+  height: 100px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9;
+}
+
+#crosshairImg {
+  width: 50%;
+  height: 50%;
+  image-rendering: pixelated;
+}
+
+#points {
+  font-family: 'White Rabbit', Impact, sans-serif;
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 17px;
+  color: white;
+  text-shadow: 0 0 10px white, 0 0 25px white;
+  opacity: 0;
+  will-change: transform, opacity;
+  z-index: 8;
+}
+
+@keyframes pointsAnimation {
+  0%   { opacity: 0; transform: translate(-50%, -60%) scale(0.95); }
+  10%  { opacity: 1; }
+  70%  { opacity: 1; transform: translate(-50%, -90%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -120%) scale(1.1); }
+}
+
+#points.show {
+  animation: pointsAnimation 1.5s ease-out forwards;
+}
+
+#badge {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 508px;
+  height: 180px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 8;
+}
+
+#badge img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 508px;
+  height: auto;
+}
+
+#badgeText {
+  position: absolute;
+  top: 80%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'White Rabbit', Impact, sans-serif;
+  font-size: 15px;
+  color: white;
+  text-shadow: 0 0 15px white, 0 0 25px white;
+  white-space: nowrap;
+}
+
+@keyframes badgeAnimation {
+  0%   { opacity: 0; transform: translate(-50%, -80%) scale(0.7); }
+  20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  70%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -30%) scale(1.15); }
+}
+
+#badge.show {
+  animation: badgeAnimation 2s ease-out forwards;
+}
+
+#catClockOverlay {
+  position: absolute;
+  top: -180px;
+  left: -175px;
+  width: 640px;   /* adjust size */
+  height: auto;
+  pointer-events: none;
+  z-index: 20;    /* above everything */
+  transform: translateZ(0);
+}
+
+#killstreakVideos {
+  position: absolute;
+  right: 30px;
+  top: 30%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 8;
+}
+
+.killstreakVideo {
+  width: 220px;
+  border-radius: 6px;
+  box-shadow: 0 0 15px rgba(255,255,255,0.4);
+}
+
+#netanyahuOverlay {
+  position: absolute;
+  bottom: -70px;
+  left: 265px;
+  width: 120px;
+  height: auto;
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
+  z-index: 10;
+}
+
+#netanyahuOverlay img {
+  width: 300%;
+  height: auto;
+  display: block;
+}
+
+#xpContainer {
+  position: absolute;
+  bottom: 0px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 150px;
+  image-rendering: pixelated;
+  will-change: transform;
+  z-index: 6;
+}
+
+#xpContainer img {
+  position: absolute;
+  bottom: -60px;
+  left: 0;
+  width: 600px;
+  height: 150px;
+  display: none;
+  image-rendering: pixelated;
+}
+
+#xpContainer img.active {
+  display: block;
+}
+
+@keyframes xpLevelUp {
+  0%   { transform: translateX(-50%) scale(1); }
+  30%  { transform: translateX(-50%) scale(1.15); }
+  60%  { transform: translateX(-50%) scale(1); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+#xpContainer.levelup {
+  animation: xpLevelUp 0.5s ease-out forwards;
+}
+
+#scannerOverlay {
+  position: absolute;
+  right: 600px;
+  top: 40%;
+  transform: translateY(-50%);
+  width: 96px;
+  pointer-events: none;
+  z-index: 9;
+}
+
+#scannerOverlay img {
+  width: 800%;
+  height: auto;
+  image-rendering: pixelated;
+}
+</style>
+</head>
+
+<body>
+
+<img
+  id="catClockOverlay"
+  src="map/catclock.png"
+  alt="Cat Clock"
+/>
+
+<div id="crosshair">
+  <img id="crosshairImg" src="crosshairs/default.png" />
+</div>
+
+<div id="scannerOverlay">
+  <img id="scannerImg" src="Scanner/scanner1.png" />
+</div>
+
+<div id="heavyOverlay">
+  <img src="crosshairs/heavy.png" />
+</div>
+
+<div id="netanyahuOverlay">
+  <img id="netanyahuImg" src="netanyahu/netanyahu1.png" />
+</div>
+
+<div id="killstreakVideos"></div>
+<div id="points">+100</div>
+
+<div id="badge">
+  <img id="badgeImg" src="" />
+  <div id="badgeText"></div>
+</div>
+
+<div id="xpContainer">
+  <img src="xp/xpempty.png" class="active" data-xp="0" />
+  <img src="xp/xp1.png"  data-xp="1" />
+  <img src="xp/xp2.png"  data-xp="2" />
+  <img src="xp/xp3.png"  data-xp="3" />
+  <img src="xp/xp4.png"  data-xp="4" />
+  <img src="xp/xp5.png"  data-xp="5" />
+  <img src="xp/xp6.png"  data-xp="6" />
+  <img src="xp/xp7.png"  data-xp="7" />
+  <img src="xp/xp8.png"  data-xp="8" />
+  <img src="xp/xp9.png"  data-xp="9" />
+  <img src="xp/xp10.png" data-xp="10" />
+  <img src="xp/xp11.png" data-xp="11" />
+  <img src="xp/xp12.png" data-xp="12" />
+  <img src="xp/xp13.png" data-xp="13" />
+  <img src="xp/xp14.png" data-xp="14" />
+  <img src="xp/xp15.png" data-xp="15" />
+  <img src="xp/xp16.png" data-xp="16" />
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io({ transports: ["websocket"] });
+
+const points      = document.getElementById("points");
+const badge       = document.getElementById("badge");
+const badgeImg    = document.getElementById("badgeImg");
+const badgeText   = document.getElementById("badgeText");
+const xpContainer = document.getElementById("xpContainer");
+const xpFrames    = document.querySelectorAll("#xpContainer img");
+
+const badgeSound   = new Audio("sfx/badge.mp3");
+const xpSound      = new Audio("xp/xp.mp3");
+const levelUpSound = new Audio("xp/levelup.mp3");
+badgeSound.volume   = 0.3;
+xpSound.volume      = 0.5;
+levelUpSound.volume = 0.5;
+
+let currentPoints = 0;
+let pointsTimeout = null;
+
+const XP_MAX = 16;
+let currentXP = 0;
+
+const scannerImg = document.getElementById("scannerImg");
+let scannerFlashTimeout = null;
+
+/* ========================= */
+/* SCANNER KILL FLASH        */
+/* ========================= */
+
+socket.on("killflash", () => {
+  scannerImg.src = "Scanner/scanner2.png";
+  clearTimeout(scannerFlashTimeout);
+  scannerFlashTimeout = setTimeout(() => {
+    scannerImg.src = "Scanner/scanner1.png";
+  }, 200);
+});
+
+/* ========================= */
+/* CROSSHAIR SWITCHING       */
+/* ========================= */
+
+socket.on("crosshair", data => {
+  document.getElementById("crosshairImg").src = `crosshairs/${data.type}.png`;
+  document.getElementById("heavyOverlay").style.display = data.type === "heavy" ? "block" : "none";
+});
+
+/* ========================= */
+/* XP SYSTEM                 */
+/* ========================= */
+
+function setXPFrame(xp) {
+  xpFrames.forEach(img => {
+    img.classList.toggle("active", parseInt(img.dataset.xp) === xp);
+  });
+}
+
+function updateXPBar(gained) {
+  currentXP += gained;
+
+  if (currentXP >= XP_MAX) {
+    currentXP = currentXP - XP_MAX;
+    setXPFrame(0);
+    xpContainer.classList.remove("levelup");
+    void xpContainer.offsetWidth;
+    xpContainer.classList.add("levelup");
+    levelUpSound.currentTime = 0;
+    levelUpSound.play().catch(() => {});
+    setTimeout(() => {
+      xpContainer.classList.remove("levelup");
+      setXPFrame(currentXP);
+    }, 500);
+  } else {
+    setXPFrame(currentXP);
+  }
+
+  xpSound.currentTime = 0;
+  xpSound.play().catch(() => {});
+}
+
+/* ========================= */
+/* NETANYAHU BUDDY SYSTEM    */
+/* ========================= */
+
+const netanyahuImg   = document.getElementById("netanyahuImg");
+let netanyahuPlaying = false;
+let netanyahuFrame   = 1;
+let netanyahuTimer   = null;
+let isSniperActive = false;
+let usingKirk = false;
+
+const NETANYAHU_CLIPS = {
+  kill:         3,
+  death:        3,
+  assist:       3,
+  nomoney:      3,
+  buy:          3,
+  armor:        3,
+  bombplanted:  3,
+  bombdefused:  3,
+  bombexploded: 3
+};
+
+function pickRandom(max) {
+  return Math.floor(Math.random() * max) + 1;
+}
+
+function playNetanyahu(event) {
+  if (netanyahuPlaying) return;
+
+  // =========================
+  // AUDIO LOGIC
+  // =========================
+  let audio = null;
+
+  if (usingKirk) {
+    // Charlie Kirk: only talk on kills
+    if (event !== "kill") return;
+
+    // Optional randomness (50% chance)
+    if (Math.random() > 0.5) return;
+
+    audio = new Audio(`kirk/kill${pickRandom(3)}.mp3`);
+  } else {
+    // Netanyahu normal behavior
+    if (Math.random() > 0.5) return;
+
+    const clipCount = NETANYAHU_CLIPS[event];
+    if (!clipCount) return;
+
+    const clipNum = pickRandom(clipCount);
+    audio = new Audio(`netanyahu/${event}${clipNum}.mp3`);
+  }
+
+  // =========================
+  // START PLAYBACK
+  // =========================
+  netanyahuPlaying = true;
+
+  audio.volume = 0.8;
+  audio.play().catch(() => {});
+
+  // =========================
+  // RESET FRAME
+  // =========================
+  netanyahuFrame = 1;
+  netanyahuImg.src = usingKirk
+    ? "kirk/charliekirk1.png"
+    : "netanyahu/netanyahu1.png";
+
+  // =========================
+  // ANIMATION LOOP (SHARED)
+  // =========================
+  netanyahuTimer = setInterval(() => {
+    netanyahuFrame = (netanyahuFrame % 4) + 1;
+
+    netanyahuImg.src = usingKirk
+      ? `kirk/charliekirk${netanyahuFrame}.png`
+      : `netanyahu/netanyahu${netanyahuFrame}.png`;
+  }, 100);
+
+  // =========================
+  // CLEANUP
+  // =========================
+  audio.addEventListener("ended", stopNetanyahu);
+  setTimeout(stopNetanyahu, 8000);
+}
+
+function stopNetanyahu() {
+  clearInterval(netanyahuTimer);
+  netanyahuImg.src = usingKirk
+    ? "kirk/charliekirk1.png"
+    : "netanyahu/netanyahu1.png";
+  netanyahuPlaying = false;
+}
+
+/* ========================= */
+/* KILL EVENT                */
+/* ========================= */
+
+socket.on("kill", data => {
+  currentPoints += data.points;
+  const label = data.label ? ` ${data.label}` : "";
+  points.textContent = `+${currentPoints}${label}`;
+  points.style.color = data.headshot ? "#ffd200" : "white";
+
+  points.classList.remove("show");
+  void points.offsetWidth;
+  points.classList.add("show");
+
+  clearTimeout(pointsTimeout);
+  pointsTimeout = setTimeout(() => { currentPoints = 0; }, 1500);
+
+  if (data.headshot) queueBadge("headshot", "Headshot");
+  if (data.xp) updateXPBar(data.xp);
+
+  if (data.label === "Assist") {
+    playNetanyahu("assist");
+  } else {
+    playNetanyahu("kill");
+  }
+});
+
+socket.on("sniperState", data => {
+  isSniperActive = data.active;
+  usingKirk = data.active;
+
+  if (usingKirk) {
+    netanyahuImg.src = "kirk/charliekirk1.png";
+
+    // 40% chance to play scared voice line when pulling sniper
+    if (Math.random() < 0.4) {
+      const scared = new Audio("kirk/scared.mp3");
+      scared.volume = 0.8;
+      scared.play().catch(() => {});
+    }
+  } else {
+    netanyahuImg.src = "netanyahu/netanyahu1.png";
+  }
+});
+
+socket.on("death", () => {
+  playNetanyahu("death");
+});
+
+socket.on("netanyahu", data => {
+  playNetanyahu(data.event);
+});
+
+/* ========================= */
+/* BADGE QUEUE               */
+/* ========================= */
+
+const badgeQueue = [];
+let badgePlaying = false;
+
+socket.on("streak", data => {
+  queueBadge(data.name.toLowerCase(), data.name);
+});
+
+function queueBadge(imageName, text) {
+  badgeQueue.push({ imageName, text });
+  processBadgeQueue();
+}
+
+function processBadgeQueue() {
+  if (badgePlaying || badgeQueue.length === 0) return;
+  badgePlaying = true;
+  const { imageName, text } = badgeQueue.shift();
+  badgeImg.src = `badges/${imageName}.png`;
+  badgeText.textContent = text;
+  badgeSound.currentTime = 0;
+  badgeSound.play().catch(() => {});
+  badge.classList.remove("show");
+  void badge.offsetWidth;
+  badge.classList.add("show");
+  setTimeout(() => {
+    badgePlaying = false;
+    processBadgeQueue();
+  }, 2000);
+}
+</script>
+</body>
+</html>
